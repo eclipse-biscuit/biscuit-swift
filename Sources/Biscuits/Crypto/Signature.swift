@@ -20,6 +20,7 @@ struct SignatureV1 {
 
     fileprivate static let ed25519: Data = Data("\0ALGORITHM\0\0\0\0\0".utf8)
     fileprivate static let secp256r1: Data = Data("\0ALGORITHM\0\u{1}\0\0\0".utf8)
+    fileprivate static let secp384r1: Data = Data("\0ALGORITHM\0\u{2}\0\0\0".utf8)
 
     static func externalSignatureInput(block: Data, sig: Data) -> Data {
         var data = SignatureV1.external
@@ -68,6 +69,7 @@ struct SignatureV1 {
         switch algorithm.wrapped {
         case .ed25519: ed25519
         case .secp256r1: secp256r1
+        case .secp384r1: secp384r1
         }
     }
 }
@@ -95,6 +97,7 @@ struct SignatureV0 {
         switch algorithm.wrapped {
         case .ed25519: Data([0, 0, 0, 0])
         case .secp256r1: Data([1, 0, 0, 0])
+        case .secp384r1: Data([2, 0, 0, 0])
         }
     }
 }

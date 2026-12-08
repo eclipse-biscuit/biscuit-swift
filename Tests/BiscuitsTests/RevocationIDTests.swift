@@ -17,7 +17,27 @@ final class RevocationIDTests: XCTestCase {
     }
 
     func testSecp256r1RevocationIDs() throws {
-        let rootKey = P256.Signing.PrivateKey()
+        try self.checkECDSARevocationIDs(rootKey: P256.Signing.PrivateKey())
+    }
+
+    func testSecp384r1RevocationIDs() throws {
+        try self.checkECDSARevocationIDs(rootKey: P384.Signing.PrivateKey())
+    }
+
+    func testSecp384r1AttenuationRevocationIDs() throws {
+        // The attenuation block is signed by the authority's P-384 next key
+        let biscuit = try Biscuit(rootKey: Curve25519.Signing.PrivateKey(), algorithm: .secp384r1) {
+            Fact("user", 1234)
+        }.attenuated {
+            Check.checkIf { Predicate("user", 1234) }
+        }
+        XCTAssertEqual(biscuit.authority.revocationIDs, [biscuit.authority.signature])
+        let block = biscuit.attenuations[0]
+        XCTAssertEqual(block.revocationIDs.count, 2)
+        XCTAssert(block.revocationIDs.contains(block.signature))
+    }
+
+    private func checkECDSARevocationIDs<Key: Biscuit.PrivateKey>(rootKey: Key) throws {
         let biscuit = try Biscuit(rootKey: rootKey) {
             Fact("user", 1234)
         }
