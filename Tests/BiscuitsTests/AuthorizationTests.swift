@@ -511,6 +511,24 @@ final class AuthorizationTests: XCTestCase {
         }
     }
 
+    func testSecP384R1() throws {
+        let biscuit = try self.loadBiscuit(from: "test040_secp384r1")
+        try biscuit.authorize {
+            Fact("resource", "file1")
+            Fact("operation", "read")
+            Policy.alwaysAllow
+        }
+    }
+
+    func testSecP384R1ThirdParty() throws {
+        let biscuit = try self.loadBiscuit(from: "test041_secp384r1_third_party")
+        try biscuit.authorize {
+            Fact("resource", "file1")
+            Fact("operation", "read")
+            Policy.alwaysAllow
+        }
+    }
+
     #if DatalogParser
     func testTryOp() throws {
         let biscuit = try self.loadBiscuit(from: "test038_try_op")
