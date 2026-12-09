@@ -261,6 +261,44 @@ final class BiscuitsTests: XCTestCase {
         try biscuit.authorize(using: "allow if true;")
     }
 
+    func testP384RoundTrip() throws {
+        let rootKey = P384.Signing.PrivateKey()
+        let thirdPartyKey = P384.Signing.PrivateKey()
+        let thirdPartyScope = Biscuit.ThirdPartyKey(key: thirdPartyKey.publicKey).description
+        XCTAssert(thirdPartyScope.hasPrefix("secp384r1/"))
+
+        var biscuit = try Biscuit(
+            authorityBlock: """
+                    right("read");
+                    check if group("admin") trusting \(thirdPartyScope);
+                """,
+            rootKey: rootKey,
+            algorithm: .secp384r1
+        )
+        biscuit = try biscuit.attenuated(
+            using: """
+                    group("admin");
+                    check if right("read");
+                """,
+            thirdPartyKey: thirdPartyKey,
+            algorithm: .secp384r1
+        )
+        biscuit = try biscuit.attenuated(using: "check if group(\"admin\") trusting \(thirdPartyScope);")
+
+        let parsed = try Biscuit(serializedData: biscuit.serializedData(), rootKey: rootKey.publicKey)
+        XCTAssertEqual(parsed.authority.nextKey.algorithm, .secp384r1)
+        try parsed.authorize(using: "allow if true;")
+
+        // Wrong root key of the same algorithm is rejected
+        XCTAssertThrowsError(
+            try Biscuit(serializedData: biscuit.serializedData(), rootKey: P384.Signing.PrivateKey().publicKey)
+        )
+        // A tampered signature is rejected
+        var proto = biscuit.proto
+        proto.authority.signature[proto.authority.signature.count - 1] ^= 1
+        XCTAssertThrowsError(try Biscuit(serializedData: proto.serializedData(), rootKey: rootKey.publicKey))
+    }
+
     func testVariablesOfDifferentTypes() throws {
         let rootKey = Curve25519.Signing.PrivateKey()
         let biscuit = try Biscuit(

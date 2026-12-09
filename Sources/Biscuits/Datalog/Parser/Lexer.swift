@@ -149,6 +149,12 @@ nonisolated(unsafe) let regexes: [(Regex, (Substring) throws -> Token?)] = [
             hexDecode(data).map { .publicKey(Biscuit.ThirdPartyKey(dataRepresentation: $0, algorithm: .secp256r1)) }
         }
     ),
+    (
+        /secp384r1\/([\da-fA-F]+)/,
+        { data in
+            hexDecode(data).map { .publicKey(Biscuit.ThirdPartyKey(dataRepresentation: $0, algorithm: .secp384r1)) }
+        }
+    ),
 
     // FIXME: don't support currently escaped quotation marks in strings
     // FIXME: don't currently unescape any other escape sequences (newlines, tabs, etc)

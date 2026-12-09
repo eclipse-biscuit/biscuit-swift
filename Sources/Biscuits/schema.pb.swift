@@ -184,6 +184,7 @@ struct Biscuit_Format_Schema_PublicKey: Sendable {
   enum Algorithm: Int, SwiftProtobuf.Enum, Swift.CaseIterable {
     case ed25519 = 0
     case secp256R1 = 1
+    case secp384R1 = 2
 
     init() {
       self = .ed25519
@@ -1448,7 +1449,7 @@ extension Biscuit_Format_Schema_PublicKey: SwiftProtobuf.Message, SwiftProtobuf.
 }
 
 extension Biscuit_Format_Schema_PublicKey.Algorithm: SwiftProtobuf._ProtoNameProviding {
-  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0Ed25519\0\u{1}SECP256R1\0")
+  static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{2}\0Ed25519\0\u{1}SECP256R1\0\u{1}SECP384R1\0")
 }
 
 extension Biscuit_Format_Schema_Proof: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {

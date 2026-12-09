@@ -181,6 +181,22 @@ final class GenerationTests: XCTestCase {
         try compareBiscuit(biscuit, with: "test001_basic")
     }
 
+    func testBasicTokenP384() throws {
+        var biscuit = try Biscuit(rootKey: self.rootPrivateKey, algorithm: .secp384r1) {
+            Fact("right", "file1", "read")
+            Fact("right", "file2", "read")
+            Fact("right", "file1", "write")
+        }
+        biscuit = try biscuit.attenuated(algorithm: .secp384r1) {
+            Check.checkIf {
+                Predicate("resource", Term(variable: "0"))
+                Predicate("operation", "read")
+                Predicate("right", Term(variable: "0"), "read")
+            }
+        }
+        try compareBiscuit(biscuit, with: "test001_basic")
+    }
+
     #if DatalogParser
     func testScopedRules() throws {
         var biscuit = try Biscuit(
@@ -519,6 +535,26 @@ final class GenerationTests: XCTestCase {
                 """,
             thirdPartyKey: P256.Signing.PrivateKey(),
             algorithm: .secp256r1
+        )
+        try compareBiscuit(biscuit, with: "test024_third_party")
+    }
+
+    func testThirdPartyP384() throws {
+        var biscuit = try Biscuit(
+            authorityBlock: """
+                    right("read");
+                    check if group("admin") trusting ed25519/acdd6d5b53bfee478bf689f8e012fe7988bf755e3d7c5152947abc149bc20189;
+                """,
+            rootKey: self.rootPrivateKey,
+            algorithm: .secp384r1
+        )
+        biscuit = try biscuit.attenuated(
+            using: """
+                    group("admin");
+                    check if right("read");
+                """,
+            thirdPartyKey: P384.Signing.PrivateKey(),
+            algorithm: .secp384r1
         )
         try compareBiscuit(biscuit, with: "test024_third_party")
     }

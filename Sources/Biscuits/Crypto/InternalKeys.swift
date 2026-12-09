@@ -14,12 +14,14 @@ extension Biscuit {
     enum InternalPrivateKey: Sendable, Hashable {
         case ed25519(Curve25519.Signing.PrivateKey)
         case secp256r1(P256.Signing.PrivateKey)
+        case secp384r1(P384.Signing.PrivateKey)
 
         init(algorithm: SigningAlgorithm) {
             self =
                 switch algorithm.wrapped {
                 case .ed25519: .ed25519(Curve25519.Signing.PrivateKey())
                 case .secp256r1: .secp256r1(P256.Signing.PrivateKey())
+                case .secp384r1: .secp384r1(P384.Signing.PrivateKey())
                 }
         }
 
@@ -28,6 +30,7 @@ extension Biscuit {
                 switch algorithm.wrapped {
                 case .ed25519: try .ed25519(Curve25519.Signing.PrivateKey(rawRepresentation: bytes))
                 case .secp256r1: try .secp256r1(P256.Signing.PrivateKey(rawRepresentation: bytes))
+                case .secp384r1: try .secp384r1(P384.Signing.PrivateKey(rawRepresentation: bytes))
                 }
         }
 
@@ -35,6 +38,7 @@ extension Biscuit {
             switch self {
             case .ed25519(let key): try key.signature(for: input)
             case .secp256r1(let key): try key.signature(for: input)
+            case .secp384r1(let key): try key.signature(for: input)
             }
         }
 
@@ -55,6 +59,7 @@ extension Biscuit {
             switch self {
             case .ed25519: .ed25519
             case .secp256r1: .secp256r1
+            case .secp384r1: .secp384r1
             }
         }
 
@@ -62,6 +67,7 @@ extension Biscuit {
             switch self {
             case .ed25519(let key): .ed25519(key.publicKey)
             case .secp256r1(let key): .secp256r1(key.publicKey)
+            case .secp384r1(let key): .secp384r1(key.publicKey)
             }
         }
 
@@ -69,6 +75,7 @@ extension Biscuit {
             switch self {
             case .ed25519(let key): key.rawRepresentation
             case .secp256r1(let key): key.rawRepresentation
+            case .secp384r1(let key): key.rawRepresentation
             }
         }
     }
@@ -76,6 +83,7 @@ extension Biscuit {
     enum InternalPublicKey: Sendable, Hashable, PublicKey {
         case ed25519(Curve25519.Signing.PublicKey)
         case secp256r1(P256.Signing.PublicKey)
+        case secp384r1(P384.Signing.PublicKey)
 
         init<Key: PublicKey>(_ key: Key) throws {
             self =
@@ -83,6 +91,8 @@ extension Biscuit {
                 case .ed25519: try .ed25519(Curve25519.Signing.PublicKey(rawRepresentation: key.dataRepresentation))
                 case .secp256r1:
                     try .secp256r1(P256.Signing.PublicKey(compressedRepresentation: key.dataRepresentation))
+                case .secp384r1:
+                    try .secp384r1(P384.Signing.PublicKey(compressedRepresentation: key.dataRepresentation))
                 }
         }
 
@@ -91,6 +101,7 @@ extension Biscuit {
                 switch proto.algorithm {
                 case .ed25519: try .ed25519(Curve25519.Signing.PublicKey(rawRepresentation: proto.key))
                 case .secp256R1: try .secp256r1(P256.Signing.PublicKey(compressedRepresentation: proto.key))
+                case .secp384R1: try .secp384r1(P384.Signing.PublicKey(compressedRepresentation: proto.key))
                 }
         }
 
@@ -99,6 +110,7 @@ extension Biscuit {
                 switch algorithm.wrapped {
                 case .ed25519: try .ed25519(Curve25519.Signing.PublicKey(rawRepresentation: bytes))
                 case .secp256r1: try .secp256r1(P256.Signing.PublicKey(compressedRepresentation: bytes))
+                case .secp384r1: try .secp384r1(P384.Signing.PublicKey(compressedRepresentation: bytes))
                 }
         }
 
@@ -117,6 +129,12 @@ extension Biscuit {
                 return key.isValidSignature(signature, for: input)
             case .secp256r1(let key):
                 guard let signature = try? P256.Signing.ECDSASignature(derRepresentation: signature)
+                else {
+                    return false
+                }
+                return key.isValidSignature(signature, for: input)
+            case .secp384r1(let key):
+                guard let signature = try? P384.Signing.ECDSASignature(derRepresentation: signature)
                 else {
                     return false
                 }
@@ -140,6 +158,7 @@ extension Biscuit {
             switch self {
             case .ed25519: .ed25519
             case .secp256r1: .secp256r1
+            case .secp384r1: .secp384r1
             }
         }
 
@@ -147,6 +166,7 @@ extension Biscuit {
             switch self {
             case .ed25519(let key): key.rawRepresentation
             case .secp256r1(let key): key.compressedRepresentation
+            case .secp384r1(let key): key.compressedRepresentation
             }
         }
 

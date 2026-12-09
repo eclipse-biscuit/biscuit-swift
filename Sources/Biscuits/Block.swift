@@ -263,7 +263,10 @@ extension Biscuit {
         /// Blocks signed with ed25519 have one revocation ID, whereas blocks signed with ECDSA have
         /// two.
         public var revocationIDs: [Data] {
+            // A P-256 signature would also parse as a P-384 one (its scalars fit in 48 bytes), whereas a
+            // P-384 signature is rejected by the P-256 parser, so P-256 must be tried first.
             (try? P256.Signing.ECDSASignature(derRepresentation: self.signature))?.malleableForms
+                ?? (try? P384.Signing.ECDSASignature(derRepresentation: self.signature))?.malleableForms
                 ?? [self.signature]
         }
 
