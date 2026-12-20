@@ -1,3 +1,7 @@
+# `3.1.0`
+
+- Add support for P384 signing algorithm
+
 # `3.0.0`
 
 - Add a constructor for `RootKeyID` from `UInt32`
